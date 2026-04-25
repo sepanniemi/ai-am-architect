@@ -1,8 +1,24 @@
-# AI-Architect — System Design (Phase 1, Definite)
+# A(I) am Architect — System Design (Phase 1, Definite)
 
 **Status:** approved 2026-04-25
+**Project:** A(I) am Architect — open-source toolkit at <https://github.com/sepanniemi/ai-am-architect>
+**License:** Apache-2.0
 **Supersedes:** the "Open / Deferred for Phase 1 Kickoff" section of `docs/plan.md` and refines `docs/plan.md` decision #8.
 **Source brainstorm:** `docs/plan.md` plus the 2026-04-25 refinement dialog.
+
+## 0. Why this exists
+
+Most AI dev tooling — Cursor, Copilot, Devin, Aider, Claude Code-as-pair-programmer — targets the full software lifecycle and writes code. There is no equivalent toolkit dedicated to the **architect role**: producing and governing architecture documentation at the right C4 level, against strict templates and a curated NFR catalog.
+
+In larger organizations, architects are a dedicated role with dedicated artifacts (HLD, LLD, component design, ADRs, NFRs). They need tools that operate at that level of abstraction, not tools that try to skip from requirements straight to code. A(I) am Architect fills that gap.
+
+The project ships three things, all open source under Apache-2.0:
+
+- **Skills** — Claude Code / Copilot CLI / Gemini Code Assist commands tailored to architectural workflows (`new-solution`, `review-doc`, `generate-section`, `find-related`, `update-status`, `align-with-ea`).
+- **Agents** — orchestrated runs of those skills against a structured architecture corpus.
+- **MCP server** — the deterministic data plane that exposes architecture documents, templates, and the NFR catalog to whichever harness the architect prefers, plus bidirectional Jira integration for review workflows.
+
+The toolkit coexists with full-SDLC AI dev assistants rather than replacing them — architects use this to produce the artifacts that govern the development those tools then carry out.
 
 ## 1. Context
 
@@ -30,6 +46,7 @@ Phase 1 ships a working architect workflow on Claude Code with parity for any MC
 
 **Non-goals (Phase 1):**
 
+- Full-SDLC coverage. Code generation, IDE assistance, requirements management, backlog grooming, and runtime dev help are out of scope **by design**. A(I) am Architect coexists with full-lifecycle AI dev assistants rather than competing with them.
 - Hosted UI for non-CLI users (Phase 2).
 - Issue trackers other than Jira (Azure DevOps and Linear are interface-ready).
 - Server-side LLM features (summarization, classification, generation) — those belong in the harness.
@@ -51,7 +68,7 @@ Phase 1 ships a working architect workflow on Claude Code with parity for any MC
 | 8 | EA Word/PPT handling | **Not indexed by MCP.** Architect attaches EA documents to the harness ad-hoc when EA context is needed. No `enterprise-arch/` git repo, no markitdown integration. |
 | 9 | Issue tracker | Jira full bidirectional via `IssueTracker` adapter |
 | 10 | MCP deployment | Shared hosted (HTTP/SSE) with OIDC, central audit, webhook reindex |
-| 11 | Git host | **Bitbucket Data Center primary; GitHub also supported via `SCMAdapter`. One read-only technical-account HTTP token per host.** |
+| 11 | Git host | **Ships with peer adapters for Bitbucket Data Center and GitHub.** Maintainer's reference deployment uses Bitbucket DC; OSS users on GitHub or GitHub Enterprise get the same surface. The `SCMAdapter` contract is documented so the community can add GitLab, Gitea, etc. One read-only technical-account HTTP token per host. |
 | 12 | Hosting target | **Internal Kubernetes via Helm chart (`deploy/helm/`)**, first version can be hosted locally in developer / architect machine (MacBook) |
 | 13 | Embedding model | **`sentence-transformers/all-MiniLM-L6-v2`, local CPU only** |
 | 14 | Jira config | **Per-content-repo override of `{project_key, issue_type, transitions, link_type}` with a global default. User-PAT pass-through (no Jira service account).** |
@@ -465,12 +482,22 @@ Each skill is markdown with front-matter; all skills call the MCP server via the
 
 Skills are distributed by adding the tools repo as a Claude Code plugin source initially. Phase 1.5 packages them as a `plugin.json` for marketplace distribution.
 
-## 12. Compliance and audit posture
+## 12. Sane defaults plus optional enterprise hardening
 
-- **No content egress:** embeddings generated locally; LLM calls are made only by the architect's harness (the org-approved AI usage path).
-- **Identity:** OIDC end-to-end in shared mode; loopback-only or local-bearer in laptop mode. Audit log links every MCP tool call and Jira write to a real user.
-- **Secrets:** in shared mode, SCM technical-account tokens, webhook secrets, OIDC client secrets in vault via External Secrets Operator. In laptop mode, env vars or `~/.config/ai-architect/secrets.yaml` (file-mode 600). No secrets in the tools repo in either mode.
-- **Jira PATs:** never persisted on MCP. Forwarded per-call, dropped at end of request. Logging filters strip `X-Jira-Token` from any incidental capture.
+A(I) am Architect is an OSS project with no built-in corporate dependencies. Laptop mode runs out of the box; enterprise teams opt into hardening as needed.
+
+**OSS / laptop defaults:**
+
+- Loopback bind, `auth: disabled` or `local-bearer`, file-based audit log at `~/.local/state/ai-architect/audit.jsonl`, env-var or `~/.config/ai-architect/secrets.yaml` (file-mode 600) for credentials. No vault, no SIEM, no IdP required.
+
+**Enterprise hardening (opt-in, shared mode):**
+
+- OIDC end-to-end via the corporate IdP. SCM technical-account tokens, webhook secrets, OIDC client secrets in vault via External Secrets Operator. Audit log shipped to SIEM. No secrets in the tools repo in either mode.
+
+**Constants across modes:**
+
+- **No content egress:** embeddings generated locally; LLM calls happen only in the architect's harness.
+- **Jira PATs** are never persisted on MCP. Forwarded per-call, dropped at end of request. Logging filters strip `X-Jira-Token` from any incidental capture.
 - **Repo access:** read-only technical account at the SCM; MCP never writes content.
 - **Immutable history:** all docs are git-versioned; status transitions are commits, reviews are Jira tickets.
 - **PII:** templates and schemas forbid free-form PII fields; `validate_doc` flags suspicious patterns (emails, national IDs) in front-matter.
@@ -586,3 +613,12 @@ The following are *not* part of Phase 1 and are tracked for future refinement:
 - PlantUML render mechanism in CI (default: official PlantUML JAR in a Docker image; pinned in `ci/plantuml-render.sh`).
 - Concurrent-edit advisory locking — Phase 1 relies on git merge.
 - Phase 1 skill distribution as a Claude Code plugin (`plugin.json`) — deferred to Phase 1.5.
+
+## 18. Project metadata
+
+- **Repository:** <https://github.com/sepanniemi/ai-am-architect>
+- **License:** Apache-2.0 (`LICENSE` at repo root)
+- **Required repo files at v0:** `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`.
+- **Documentation:** this design lives at `docs/superpowers/specs/2026-04-25-ai-architect-system-design.md`; the original brainstorm at `docs/plan.md`. The implementation plan (next step) will live alongside in `docs/superpowers/plans/`.
+- **Examples:** `examples/` will hold a sample solution-arch repo (`examples/solution-payments-v2-arch/`) so contributors can run the skills against a known-good corpus.
+- **Release engineering:** GitHub Actions for CI (lint, test, schema validation, PlantUML render). Container image published to GitHub Container Registry. Python package published to PyPI as `ai-architect-mcp`.
