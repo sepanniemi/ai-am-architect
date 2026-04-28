@@ -1,0 +1,33 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -v
+      - name: schema-lint fixtures
+        run: |
+          PYTHONPATH=. python ci/schema-lint.py tests/fixtures/valid_hld.md
+
+  plantuml-render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render fixture diagram
+        run: bash ci/plantuml-render.sh tests/fixtures/diagram.puml /tmp/diagram.png
+      - name: Upload diagram
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-diagram
+          path: /tmp/diagram.png
