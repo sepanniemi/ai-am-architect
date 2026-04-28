@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Smoke
+Person(p, "P", "")
+System(s, "S", "")
+Rel(p, s, "uses")
+@enduml
