@@ -9,7 +9,7 @@ test:
 
 schema-lint:
 	@for f in tests/fixtures/valid_*.md; do \
-	  python ci/schema-lint.py "$$f" || exit 1; \
+	  PYTHONPATH=. python ci/schema-lint.py "$$f" || exit 1; \
 	done
 
 plantuml:
