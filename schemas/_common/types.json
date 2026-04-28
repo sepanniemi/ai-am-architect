@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sepanniemi/ai-am-architect/schemas/_common/types.json",
+  "title": "Common subschemas",
+  "$defs": {
+    "Status": { "type": "string", "enum": ["draft", "review", "approved", "superseded"] },
+    "Priority": { "type": "string", "enum": ["must", "should", "could", "wont"] },
+    "NfrId": { "type": "string", "pattern": "^NFR-[A-Z]{3,6}-[0-9]{3}$" },
+    "DocId": { "type": "string", "pattern": "^[A-Z]+-[A-Za-z0-9_-]+-(HLD|LLD|IMPL|ADR)(-[0-9]+)?$" },
+    "IssueRef": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]+$" },
+    "SchemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "Slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" }
+  }
+}
