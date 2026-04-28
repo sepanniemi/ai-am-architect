@@ -1,0 +1,7 @@
+required_h1:
+  - "Context"
+  - "Decision"
+  - "Consequences"
+  - "Alternatives Considered"
+
+content_rules: []

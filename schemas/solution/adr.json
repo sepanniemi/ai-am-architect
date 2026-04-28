@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sepanniemi/ai-am-architect/schemas/solution/adr.json",
+  "title": "Architecture Decision Record front-matter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "status", "date", "deciders", "schema_version"],
+  "properties": {
+    "id":             { "$ref": "../_common/types.json#/$defs/DocId" },
+    "title":          { "type": "string", "minLength": 3, "maxLength": 200 },
+    "status":         { "type": "string", "enum": ["proposed", "accepted", "rejected", "deprecated", "superseded"] },
+    "date":           { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "deciders":       { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "supersedes":     { "anyOf": [{ "$ref": "../_common/types.json#/$defs/DocId" }, { "type": "string", "maxLength": 0 }] },
+    "superseded_by":  { "anyOf": [{ "$ref": "../_common/types.json#/$defs/DocId" }, { "type": "string", "maxLength": 0 }] },
+    "schema_version": { "$ref": "../_common/types.json#/$defs/SchemaVersion" }
+  }
+}

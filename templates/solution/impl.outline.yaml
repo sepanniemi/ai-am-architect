@@ -1,0 +1,11 @@
+required_h1:
+  - "Components (C4 L3)"
+  - "Sequence Diagrams"
+  - "Data Structures"
+  - "Algorithms and Logic"
+  - "Test Strategy"
+  - "Dependencies"
+
+content_rules:
+  - section: "Components (C4 L3)"
+    require_plantuml_include: "<C4/C4_Component>"

@@ -1,0 +1,11 @@
+required_h1:
+  - "Containers (C4 L2)"
+  - "Data Model"
+  - "Interfaces and Contracts"
+  - "Cross-Cutting Concerns"
+  - "Failure Modes"
+  - "Operational Concerns"
+
+content_rules:
+  - section: "Containers (C4 L2)"
+    require_plantuml_include: "<C4/C4_Container>"
