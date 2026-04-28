@@ -1,3 +1,6 @@
+PYTHON ?= python3
+VENV_PYTHON := $(shell command -v $(PYTHON) 2>/dev/null)
+
 .PHONY: lint test plantuml schema-lint clean
 
 lint:
@@ -9,7 +12,7 @@ test:
 
 schema-lint:
 	@for f in tests/fixtures/valid_*.md; do \
-	  PYTHONPATH=. python ci/schema-lint.py "$$f" || exit 1; \
+	  PYTHONPATH=. $(PYTHON) ci/schema-lint.py "$$f" || exit 1; \
 	done
 
 plantuml:
