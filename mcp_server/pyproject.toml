@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-architect-mcp"
+version = "0.1.0"
+description = "MCP server for A(I) am Architect — exposes Solution Architecture docs, templates, NFRs, and Jira tools to MCP-aware harnesses."
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Esa Sepänniemi" }]
+readme = "README.md"
+dependencies = [
+  "mcp>=1.4.0,<2",
+  "pydantic>=2.6,<3",
+  "pyyaml>=6.0,<7",
+  "httpx>=0.27,<1",
+  "anyio>=4.3",
+  "uvicorn>=0.29",
+  "click>=8.1",
+]
+
+[project.scripts]
+ai-architect = "ai_architect_mcp.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.3",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ai_architect_mcp = ["templates/**/*", "schemas/**/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra -q"
