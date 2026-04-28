@@ -1,0 +1,19 @@
+.PHONY: lint test plantuml schema-lint clean
+
+lint:
+	ruff check .
+	ruff format --check .
+
+test:
+	pytest
+
+schema-lint:
+	@for f in tests/fixtures/valid_*.md; do \
+	  python ci/schema-lint.py "$$f" || exit 1; \
+	done
+
+plantuml:
+	bash ci/plantuml-render.sh tests/fixtures/diagram.puml /tmp/diagram.png
+
+clean:
+	rm -rf .pytest_cache .ruff_cache __pycache__ */__pycache__ */*/__pycache__
