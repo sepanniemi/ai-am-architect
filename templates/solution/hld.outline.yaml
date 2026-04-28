@@ -1,0 +1,11 @@
+required_h1:
+  - "Context (C4 L1)"
+  - "Actors and External Systems"
+  - "Quality Attributes (FURPS+)"
+  - "Constraints"
+  - "Assumptions"
+  - "Open Questions"
+
+content_rules:
+  - section: "Actors and External Systems"
+    require_plantuml_include: "<C4/C4_Context>"
