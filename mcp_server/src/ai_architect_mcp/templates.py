@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 
-class TemplateNotFound(Exception):
+class TemplateNotFound(Exception):  # noqa: N818
     """Raised when a requested template/schema/outline cannot be resolved."""
 
 

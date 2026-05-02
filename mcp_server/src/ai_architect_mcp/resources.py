@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
-class ResourceNotFound(Exception):
+class ResourceNotFound(Exception):  # noqa: N818
     """Raised when a URI does not resolve to a tracked markdown file."""
 
 

@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from ai_architect_mcp.auth import AuthError, authenticate
 from ai_architect_mcp.config import MCPConfig
 

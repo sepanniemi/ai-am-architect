@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from ci.schema_lint import LintError, lint_doc
+from ci.schema_lint import lint_doc
 
 FIX = Path(__file__).parent / "fixtures"
 

@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from ai_architect_mcp.resources import (
     ResourceNotFound,
     list_resources,

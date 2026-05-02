@@ -1,7 +1,6 @@
 """Tests for ai_architect_mcp.templates."""
 
 import pytest
-
 from ai_architect_mcp.templates import (
     TemplateNotFound,
     get_template,

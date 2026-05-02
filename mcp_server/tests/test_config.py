@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from ai_architect_mcp.config import Config, ConfigError, load_config
 
 

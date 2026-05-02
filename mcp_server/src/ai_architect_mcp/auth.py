@@ -7,9 +7,9 @@ identity used by audit and Jira-PAT pass-through.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from ipaddress import ip_address
-from typing import Mapping
 
 from ai_architect_mcp.config import MCPConfig
 

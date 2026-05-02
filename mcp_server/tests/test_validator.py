@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from ai_architect_mcp.docs.validator import ValidationResult, validate
 
 FIX = Path(__file__).resolve().parent.parent.parent / "tests" / "fixtures"

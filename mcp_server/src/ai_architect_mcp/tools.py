@@ -15,17 +15,18 @@ Plans C/D/E add search, refresh_index, and Jira tools.
 from __future__ import annotations
 
 import json
-import time
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
 from mcp.server.lowlevel import Server
-from mcp.types import Resource as MCPResource, TextContent, Tool
+from mcp.types import Resource as MCPResource
+from mcp.types import TextContent, Tool
 
 from ai_architect_mcp import audit
 from ai_architect_mcp.docs.validator import validate
-from ai_architect_mcp.resources import list_resources, read_resource, _local_repos
+from ai_architect_mcp.resources import _local_repos, list_resources, read_resource
 from ai_architect_mcp.templates import get_template, list_templates
 
 

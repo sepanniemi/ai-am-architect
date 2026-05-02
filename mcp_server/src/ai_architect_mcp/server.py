@@ -9,14 +9,11 @@ import contextlib
 import logging
 from collections.abc import AsyncIterator
 
-import anyio
 import uvicorn
 from mcp.server.lowlevel import Server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from starlette.applications import Starlette
-from starlette.requests import Request
-from starlette.responses import Response
-from starlette.routing import Mount, Route
+from starlette.routing import Mount
 
 from ai_architect_mcp.config import Config, load_config
 from ai_architect_mcp.tools import register_tools

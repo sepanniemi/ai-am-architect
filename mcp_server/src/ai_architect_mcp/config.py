@@ -30,7 +30,7 @@ class MCPConfig(BaseModel):
     oidc: OIDCConfig | None = None
 
     @model_validator(mode="after")
-    def _check_auth(self) -> "MCPConfig":
+    def _check_auth(self) -> MCPConfig:
         if self.auth == "oidc" and self.oidc is None:
             raise ValueError("auth: oidc requires mcp.oidc.issuer")
         if self.auth == "local-bearer" and self.token_file is None:
