@@ -1,0 +1,11 @@
+{
+  "id": "10042",
+  "key": "PAY-42",
+  "self": "https://jira.example.com/rest/api/3/issue/10042",
+  "fields": {
+    "summary": "Review HLD for payments-v2",
+    "status": { "name": "In Review" },
+    "issuetype": { "name": "Architecture Review" },
+    "project": { "key": "PAY" }
+  }
+}
