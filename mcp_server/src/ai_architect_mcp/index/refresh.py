@@ -90,3 +90,77 @@ def refresh_repo(
     return RefreshStats(
         docs_seen=docs_seen, docs_indexed=docs_indexed, chunks_indexed=chunks_indexed
     )
+
+
+# ---- SCM-backed incremental refresh ------------------------------------
+
+from ai_architect_mcp.scm.base import SCMAdapter  # noqa: E402 (circular-safe at runtime)
+
+
+def _ensure_cursor_table(store: Store) -> None:
+    store._con.execute(
+        "CREATE TABLE IF NOT EXISTS scm_cursor ("
+        "  repo TEXT PRIMARY KEY,"
+        "  last_commit TEXT NOT NULL"
+        ")"
+    )
+    store._con.commit()
+
+
+def _cursor(store: Store, repo_id: str) -> str:
+    _ensure_cursor_table(store)
+    row = store._con.execute(
+        "SELECT last_commit FROM scm_cursor WHERE repo=?", (repo_id,)
+    ).fetchone()
+    return row["last_commit"] if row else ""
+
+
+def _set_cursor(store: Store, repo_id: str, sha: str) -> None:
+    _ensure_cursor_table(store)
+    store._con.execute(
+        "INSERT INTO scm_cursor(repo, last_commit) VALUES (?,?) "
+        "ON CONFLICT(repo) DO UPDATE SET last_commit=excluded.last_commit",
+        (repo_id, sha),
+    )
+    store._con.commit()
+
+
+def refresh_repo_via_scm(
+    *,
+    repo_id: str,
+    scm_repo: str,
+    adapter: SCMAdapter,
+    store: Store,
+    embedder: _Embedder,
+    branch: str = "main",
+) -> RefreshStats:
+    """Pull markdown changes since the last refresh and index them."""
+    head = adapter.latest_commit(scm_repo, branch=branch)
+    last = _cursor(store, repo_id)
+    if last == head:
+        return RefreshStats(docs_seen=0, docs_indexed=0, chunks_indexed=0)
+
+    changed = adapter.list_changed_paths(scm_repo, before=last, after=head)
+    md_paths = [
+        c.path for c in changed
+        if c.path.endswith(".md") and c.change_type != "removed"
+    ]
+    files = adapter.fetch_paths(scm_repo, ref=head, paths=md_paths) if md_paths else {}
+
+    docs_indexed = 0
+    chunks_indexed = 0
+    for path, blob in files.items():
+        chunks = chunk_markdown(
+            repo=repo_id, path=path, text=blob.decode("utf-8", errors="replace")
+        )
+        if not chunks:
+            continue
+        embs = embedder.encode([c.text for c in chunks])
+        store.upsert_chunks(chunks, embs)
+        docs_indexed += 1
+        chunks_indexed += len(chunks)
+
+    _set_cursor(store, repo_id, head)
+    return RefreshStats(
+        docs_seen=len(md_paths), docs_indexed=docs_indexed, chunks_indexed=chunks_indexed
+    )
