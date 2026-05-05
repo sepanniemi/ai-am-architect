@@ -1,7 +1,6 @@
 """Tests for ai_architect_mcp.index.chunker."""
 
-from ai_architect_mcp.index.chunker import Chunk, chunk_markdown
-
+from ai_architect_mcp.index.chunker import chunk_markdown
 
 SAMPLE = """\
 ---

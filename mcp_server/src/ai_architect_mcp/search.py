@@ -32,10 +32,15 @@ class SearchHit:
     score: float
 
     @classmethod
-    def from_store(cls, h: _StoreHit) -> "SearchHit":
+    def from_store(cls, h: _StoreHit) -> SearchHit:
         return cls(
-            chunk_id=h.chunk_id, repo=h.repo, path=h.path, anchor=h.anchor,
-            heading=h.heading, snippet=h.snippet, score=h.score,
+            chunk_id=h.chunk_id,
+            repo=h.repo,
+            path=h.path,
+            anchor=h.anchor,
+            heading=h.heading,
+            snippet=h.snippet,
+            score=h.score,
         )
 
 
@@ -70,7 +75,13 @@ def get_doc(*, repo: str, path: str, store: Store) -> DocRecord | None:
         return None
     body = "\n\n".join(f"# {c.heading}\n{c.text}" for c in d.chunks)
     anchors = [c.anchor for c in d.chunks]
-    return DocRecord(repo=d.repo, path=d.path, front_matter=d.front_matter, body_markdown=body, anchors=anchors)
+    return DocRecord(
+        repo=d.repo,
+        path=d.path,
+        front_matter=d.front_matter,
+        body_markdown=body,
+        anchors=anchors,
+    )
 
 
 def find_related_docs(

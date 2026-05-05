@@ -4,8 +4,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from ai_architect_mcp.index.embedder import Embedder
 from ai_architect_mcp.index.refresh import RefreshStats, refresh_repo
 from ai_architect_mcp.index.store import Store
 
@@ -20,7 +18,11 @@ def store_and_embedder(tmp_path: Path):
 
 
 class _StubEmbedder:
-    """Deterministic stub: hashes text into a unit vector. Avoids loading the model in unit tests."""
+    """Deterministic stub: hashes text into a unit vector.
+
+    Avoids loading the real model in unit tests.
+    """
+
     def encode(self, texts: list[str]) -> np.ndarray:
         out = np.zeros((len(texts), 384), dtype=np.float32)
         for i, t in enumerate(texts):

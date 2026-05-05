@@ -56,6 +56,7 @@ def _json(obj: Any) -> str:
 def _materialize_for_validation(res: Any) -> Path:
     fd, name = tempfile.mkstemp(prefix="aia_validate_", suffix=".md")
     import os
+
     os.close(fd)
     p = Path(name)
     p.write_text(res.markdown, encoding="utf-8")
@@ -94,8 +95,7 @@ def register_tools(server: Server) -> None:
             Tool(
                 name="validate_doc",
                 description=(
-                    "Validate a markdown architecture document against its"
-                    " schema and outline."
+                    "Validate a markdown architecture document against its schema and outline."
                 ),
                 inputSchema={
                     "type": "object",
@@ -106,7 +106,10 @@ def register_tools(server: Server) -> None:
             ),
             Tool(
                 name="search_docs",
-                description="Hybrid keyword + semantic search across indexed Solution Architecture documents.",
+                description=(
+                    "Hybrid keyword + semantic search across indexed"
+                    " Solution Architecture documents."
+                ),
                 inputSchema={
                     "type": "object",
                     "required": ["query"],
@@ -163,8 +166,7 @@ def register_tools(server: Server) -> None:
         if name == "list_templates":
             level = arguments.get("level", "solution")
             items = [
-                {"level": t.level, "artifact": t.artifact}
-                for t in list_templates(level=level)
+                {"level": t.level, "artifact": t.artifact} for t in list_templates(level=level)
             ]
             _audit_call(name, arguments, started, f"{len(items)} templates")
             return [TextContent(type="text", text=_json({"templates": items}))]
@@ -211,6 +213,7 @@ def register_tools(server: Server) -> None:
 
         if name == "get_doc":
             from ai_architect_mcp.resources import parse_uri
+
             repo, path = parse_uri(arguments["uri"])
             doc = get_doc(repo=repo, path=path, store=_server_store())
             payload = doc.__dict__ if doc else {"not_found": True}
@@ -219,10 +222,13 @@ def register_tools(server: Server) -> None:
 
         if name == "find_related_docs":
             from ai_architect_mcp.resources import parse_uri
+
             repo, path = parse_uri(arguments["uri"])
             hits = find_related_docs(
-                anchor_path=path, repo=repo,
-                store=_server_store(), embedder=_server_embedder(),
+                anchor_path=path,
+                repo=repo,
+                store=_server_store(),
+                embedder=_server_embedder(),
                 top_k=int(arguments.get("top_k") or 5),
             )
             payload = {"hits": [h.__dict__ for h in hits]}
@@ -231,10 +237,13 @@ def register_tools(server: Server) -> None:
 
         if name == "find_relevant_nfrs":
             from ai_architect_mcp.resources import parse_uri
+
             repo, path = parse_uri(arguments["uri"])
             hits = find_relevant_nfrs(
-                repo=repo, path=path,
-                store=_server_store(), embedder=_server_embedder(),
+                repo=repo,
+                path=path,
+                store=_server_store(),
+                embedder=_server_embedder(),
                 top_k=int(arguments.get("top_k") or 5),
             )
             payload = {"hits": [h.__dict__ for h in hits]}
@@ -275,6 +284,7 @@ def _server_store() -> Store:
     global _STORE
     if _STORE is None:
         from ai_architect_mcp.config import load_config
+
         cfg = load_config()
         _STORE = Store(db_path=cfg.index.db_path)
         _STORE.init_schema()
@@ -285,6 +295,7 @@ def _server_embedder() -> Embedder:
     global _EMBEDDER
     if _EMBEDDER is None:
         from ai_architect_mcp.config import load_config
+
         cfg = load_config()
         _EMBEDDER = Embedder(cfg.index.embedder)
     return _EMBEDDER

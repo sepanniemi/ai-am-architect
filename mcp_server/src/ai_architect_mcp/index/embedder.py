@@ -9,7 +9,7 @@ device='cuda' if the host has a GPU.
 from __future__ import annotations
 
 import threading
-from typing import Iterable
+from collections.abc import Iterable
 
 import numpy as np
 
@@ -28,6 +28,7 @@ class Embedder:
             if self._model is not None:
                 return
             from sentence_transformers import SentenceTransformer  # local import — heavy
+
             self._model = SentenceTransformer(self.model_name, device=self.device)
 
     def encode(self, texts: Iterable[str]) -> np.ndarray:

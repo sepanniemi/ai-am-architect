@@ -45,11 +45,11 @@ def _split_front_matter(md: str) -> tuple[dict, str]:
     if not m:
         return {}, md
     fm = yaml.safe_load(m.group("fm")) or {}
-    return fm, md[m.end():]
+    return fm, md[m.end() :]
 
 
 def _stable_id(repo: str, anchor: str) -> str:
-    return hashlib.sha256(f"{repo}:{anchor}".encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(f"{repo}:{anchor}".encode()).hexdigest()[:16]
 
 
 def chunk_markdown(repo: str, path: str, text: str) -> list[Chunk]:
@@ -74,13 +74,15 @@ def chunk_markdown(repo: str, path: str, text: str) -> list[Chunk]:
     for heading, lines in sections:
         anchor = f"{path}#{_slugify(heading)}"
         chunk_text = "\n".join(lines).strip()
-        chunks.append(Chunk(
-            chunk_id=_stable_id(repo, anchor),
-            repo=repo,
-            path=path,
-            heading=heading,
-            anchor=anchor,
-            text=chunk_text,
-            front_matter=fm,
-        ))
+        chunks.append(
+            Chunk(
+                chunk_id=_stable_id(repo, anchor),
+                repo=repo,
+                path=path,
+                heading=heading,
+                anchor=anchor,
+                text=chunk_text,
+                front_matter=fm,
+            )
+        )
     return chunks

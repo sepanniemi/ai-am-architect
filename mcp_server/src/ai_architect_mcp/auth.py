@@ -41,9 +41,7 @@ def _bearer_token(headers: Mapping[str, str]) -> str | None:
     return parts[1].strip()
 
 
-def authenticate(
-    cfg: MCPConfig, *, headers: Mapping[str, str], client_addr: str
-) -> AuthUser:
+def authenticate(cfg: MCPConfig, *, headers: Mapping[str, str], client_addr: str) -> AuthUser:
     if cfg.auth == "disabled":
         if not _is_loopback(client_addr):
             raise AuthError("auth: disabled allows only loopback connections")

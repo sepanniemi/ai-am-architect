@@ -15,9 +15,9 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
 import sqlite_vec
@@ -102,7 +102,8 @@ class Store:
             seen_doc.add(key)
             cur.execute(
                 "INSERT INTO docs(repo, path, front_matter_json) VALUES (?,?,?) "
-                "ON CONFLICT(repo, path) DO UPDATE SET front_matter_json=excluded.front_matter_json",
+                "ON CONFLICT(repo, path) DO UPDATE SET "
+                "front_matter_json=excluded.front_matter_json",
                 (c.repo, c.path, json.dumps(c.front_matter, default=str)),
             )
 
@@ -131,7 +132,8 @@ class Store:
         if row is None:
             return None
         chunk_rows = self._con.execute(
-            "SELECT chunk_id, repo, path, heading, anchor, text FROM chunks WHERE repo=? AND path=?",
+            "SELECT chunk_id, repo, path, heading, anchor, text "
+            "FROM chunks WHERE repo=? AND path=?",
             (repo, path),
         ).fetchall()
         chunks = [
@@ -164,7 +166,8 @@ class Store:
     def search_bm25(self, query: str, top_k: int = 10) -> list[Hit]:
         safe_q = self._fts5_query(query)
         rows = self._con.execute(
-            "SELECT chunk_id, repo, path, heading, anchor, snippet(chunks, 5, '[', ']', '...', 12) AS snip, "
+            "SELECT chunk_id, repo, path, heading, anchor, "
+            "       snippet(chunks, 5, '[', ']', '...', 12) AS snip, "
             "       bm25(chunks) AS score "
             "FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",
             (safe_q, top_k),

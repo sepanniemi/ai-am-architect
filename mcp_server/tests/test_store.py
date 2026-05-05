@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from ai_architect_mcp.index.chunker import Chunk
 from ai_architect_mcp.index.store import Store
 
@@ -59,7 +58,7 @@ def test_vector_search_finds_nearest(store: Store):
     embs[2, 1] = 0.1
     embs = embs / np.linalg.norm(embs, axis=1, keepdims=True)
     store.upsert_chunks(cs, embeddings=embs)
-    q = embs[0]   # closest to chunk 1, then chunk 3
+    q = embs[0]  # closest to chunk 1, then chunk 3
     hits = store.search_vector(q, top_k=2)
     ids = [h.chunk_id for h in hits]
     assert ids[0] == cs[0].chunk_id

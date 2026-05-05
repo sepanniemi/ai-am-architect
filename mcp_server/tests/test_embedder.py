@@ -1,7 +1,8 @@
 """Embedder tests — skipped if the model is not cached locally.
 
 CI prewarms the model in a setup step; developers can run
-    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+    python -c "from sentence_transformers import SentenceTransformer; \\
+               SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
 once to cache it.
 """
 
@@ -9,7 +10,6 @@ import os
 
 import numpy as np
 import pytest
-
 from ai_architect_mcp.index.embedder import Embedder
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -32,11 +32,13 @@ def test_encode_returns_unit_normed_vectors():
 @SKIP_NO_CACHE
 def test_similar_phrases_score_higher_than_distant():
     e = Embedder(MODEL)
-    a, b, c = e.encode([
-        "checkout latency at peak load",
-        "p95 latency under heavy traffic",
-        "color of cherry blossoms in spring",
-    ])
+    a, b, c = e.encode(
+        [
+            "checkout latency at peak load",
+            "p95 latency under heavy traffic",
+            "color of cherry blossoms in spring",
+        ]
+    )
     sim_close = float(np.dot(a, b))
     sim_far = float(np.dot(a, c))
     assert sim_close > sim_far

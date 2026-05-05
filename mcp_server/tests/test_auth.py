@@ -25,9 +25,7 @@ def test_local_bearer_accepts_correct_token(tmp_path: Path):
     tok = tmp_path / "tok"
     tok.write_text("s3cret\n")
     cfg = MCPConfig(bind="127.0.0.1:8765", auth="local-bearer", token_file=tok)
-    user = authenticate(
-        cfg, headers={"authorization": "Bearer s3cret"}, client_addr="127.0.0.1"
-    )
+    user = authenticate(cfg, headers={"authorization": "Bearer s3cret"}, client_addr="127.0.0.1")
     assert user.subject == "local"
     assert user.mode == "local-bearer"
 
@@ -37,9 +35,7 @@ def test_local_bearer_rejects_wrong_token(tmp_path: Path):
     tok.write_text("s3cret")
     cfg = MCPConfig(bind="127.0.0.1:8765", auth="local-bearer", token_file=tok)
     with pytest.raises(AuthError):
-        authenticate(
-            cfg, headers={"authorization": "Bearer wrong"}, client_addr="127.0.0.1"
-        )
+        authenticate(cfg, headers={"authorization": "Bearer wrong"}, client_addr="127.0.0.1")
 
 
 def test_oidc_mode_not_implemented_in_v0():

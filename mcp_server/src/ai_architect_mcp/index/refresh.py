@@ -87,4 +87,6 @@ def refresh_repo(
         docs_indexed += 1
         chunks_indexed += len(chunks)
 
-    return RefreshStats(docs_seen=docs_seen, docs_indexed=docs_indexed, chunks_indexed=chunks_indexed)
+    return RefreshStats(
+        docs_seen=docs_seen, docs_indexed=docs_indexed, chunks_indexed=chunks_indexed
+    )

@@ -122,7 +122,9 @@ async def test_search_docs_round_trip(running_server: int, tmp_path: Path):
     _tools_mod._EMBEDDER = _StubEmbedder()
     try:
         async with streamablehttp_client(f"http://127.0.0.1:{running_server}/") as (
-            read, write, _,
+            read,
+            write,
+            _,
         ):
             async with ClientSession(read, write) as session:
                 await session.initialize()

@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from ai_architect_mcp.index.refresh import refresh_repo
 from ai_architect_mcp.index.store import Store
 from ai_architect_mcp.search import (
@@ -56,7 +55,11 @@ def test_get_doc_returns_front_matter_and_body(populated):
 def test_find_related_docs_excludes_the_anchor_doc(populated):
     store, emb = populated
     hits = find_related_docs(
-        anchor_path="payments-hld.md", repo="sample", store=store, embedder=emb, top_k=5,
+        anchor_path="payments-hld.md",
+        repo="sample",
+        store=store,
+        embedder=emb,
+        top_k=5,
     )
     assert all(h.path != "payments-hld.md" for h in hits)
 
@@ -64,6 +67,10 @@ def test_find_related_docs_excludes_the_anchor_doc(populated):
 def test_find_relevant_nfrs_returns_perf_nfr_for_payments_hld(populated):
     store, emb = populated
     hits = find_relevant_nfrs(
-        repo="sample", path="payments-hld.md", store=store, embedder=emb, top_k=3,
+        repo="sample",
+        path="payments-hld.md",
+        store=store,
+        embedder=emb,
+        top_k=3,
     )
     assert any("NFR-PERF-014" in h.anchor or "PERF-014" in h.path for h in hits)
