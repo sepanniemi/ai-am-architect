@@ -1,8 +1,7 @@
 """Tests for JiraTracker write operations."""
 
-from pytest_httpx import HTTPXMock
-
 from ai_architect_mcp.issues.jira import JiraTracker
+from pytest_httpx import HTTPXMock
 
 BASE = "https://jira.example.com"
 

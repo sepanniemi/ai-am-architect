@@ -9,15 +9,13 @@ from __future__ import annotations
 import json
 import socket
 import threading
-from collections.abc import Mapping
 from pathlib import Path
 from time import sleep
 from typing import Any
 
+import ai_architect_mcp.tools as _tools_mod
 import pytest
 import uvicorn
-
-import ai_architect_mcp.tools as _tools_mod
 from ai_architect_mcp.config import Config, MCPConfig
 from ai_architect_mcp.issues.base import Issue, JiraIdentity, MissingPATError
 from ai_architect_mcp.server import create_app
@@ -59,13 +57,27 @@ class _RecordingTracker:
     def list_review_tickets(self, doc_id: str, *, user_pat: str) -> list[Issue]:
         return self.search(f'"AI-Architect Doc" = "{doc_id}"', user_pat=user_pat)
 
-    def create_review_ticket(self, *, repo_id: str, doc_id: str, summary: str,
-                             reviewers: list[str] | None, user_pat: str,
-                             project_key: str, issue_type: str) -> Issue:
+    def create_review_ticket(
+        self,
+        *,
+        repo_id: str,
+        doc_id: str,
+        summary: str,
+        reviewers: list[str] | None,
+        user_pat: str,
+        project_key: str,
+        issue_type: str,
+    ) -> Issue:
         self._record("create_review_ticket", user_pat)
-        return Issue(id="PAY-99", summary=summary, status="Open",
-                     issue_type=issue_type, project=project_key,
-                     url="https://jira.example.com/browse/PAY-99", fields={})
+        return Issue(
+            id="PAY-99",
+            summary=summary,
+            status="Open",
+            issue_type=issue_type,
+            project=project_key,
+            url="https://jira.example.com/browse/PAY-99",
+            fields={},
+        )
 
     def transition(self, issue_id: str, transition_name: str, *, user_pat: str) -> None:
         self._record("transition", user_pat, issue_id=issue_id, to=transition_name)
@@ -161,7 +173,8 @@ async def test_pat_is_forwarded_and_not_logged(
     # Verify audit log: PAT must never appear, jira_account_id must appear.
     audit_path = tmp_path / "audit.jsonl"
     assert audit_path.exists(), "audit log was not written"
-    rows = [json.loads(ln) for ln in audit_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    lines = audit_path.read_text(encoding="utf-8").splitlines()
+    rows = [json.loads(ln) for ln in lines if ln.strip()]
     blob = json.dumps(rows)
     assert "s3cret-pat" not in blob, "PAT leaked into audit log"
     assert any(r.get("jira_account_id") == "abc-123" for r in rows), (

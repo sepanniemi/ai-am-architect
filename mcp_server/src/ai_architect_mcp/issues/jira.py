@@ -120,13 +120,9 @@ class JiraTracker:
             r = c.get(f"/rest/api/3/issue/{issue_id}/transitions")
             r.raise_for_status()
             transitions = r.json().get("transitions", [])
-            tid = next(
-                (t["id"] for t in transitions if t.get("name") == transition_name), None
-            )
+            tid = next((t["id"] for t in transitions if t.get("name") == transition_name), None)
             if not tid:
-                raise IssueTrackerError(
-                    f"no transition named {transition_name!r} for {issue_id}"
-                )
+                raise IssueTrackerError(f"no transition named {transition_name!r} for {issue_id}")
             r = c.post(
                 f"/rest/api/3/issue/{issue_id}/transitions",
                 json={"transition": {"id": tid}},

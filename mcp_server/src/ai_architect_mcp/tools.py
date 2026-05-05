@@ -443,22 +443,32 @@ def register_tools(server: Server) -> None:
 
                 elif name == "get_issue":
                     i = tracker.get_issue(arguments["issue_id"], user_pat=pat)
-                    payload = {"id": i.id, "summary": i.summary, "status": i.status,
-                               "issue_type": i.issue_type, "project": i.project, "url": i.url}
+                    payload = {
+                        "id": i.id,
+                        "summary": i.summary,
+                        "status": i.status,
+                        "issue_type": i.issue_type,
+                        "project": i.project,
+                        "url": i.url,
+                    }
 
                 elif name == "search_issues":
                     issues = tracker.search(
                         arguments["jql"], user_pat=pat, top_k=int(arguments.get("top_k") or 25)
                     )
-                    payload = {"issues": [
-                        {"id": i.id, "summary": i.summary, "status": i.status} for i in issues
-                    ]}
+                    payload = {
+                        "issues": [
+                            {"id": i.id, "summary": i.summary, "status": i.status} for i in issues
+                        ]
+                    }
 
                 elif name == "list_review_tickets":
                     issues = tracker.list_review_tickets(arguments["doc_id"], user_pat=pat)
-                    payload = {"issues": [
-                        {"id": i.id, "summary": i.summary, "status": i.status} for i in issues
-                    ]}
+                    payload = {
+                        "issues": [
+                            {"id": i.id, "summary": i.summary, "status": i.status} for i in issues
+                        ]
+                    }
 
                 elif name == "create_review_ticket":
                     profile = resolve_repo_config(repo_id=arguments.get("repo_id"), cfg=cfg)
@@ -480,7 +490,9 @@ def register_tools(server: Server) -> None:
                         "approved": profile.transitions.to_approved,
                         "rejected": profile.transitions.to_rejected,
                     }
-                    tracker.transition(arguments["issue_id"], mapping[arguments["to"]], user_pat=pat)
+                    tracker.transition(
+                        arguments["issue_id"], mapping[arguments["to"]], user_pat=pat
+                    )
                     payload = {"ok": True}
 
                 elif name == "link_doc_to_issue":

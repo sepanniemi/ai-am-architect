@@ -4,10 +4,9 @@ import json
 from pathlib import Path
 
 import pytest
-from pytest_httpx import HTTPXMock
-
 from ai_architect_mcp.issues.base import MissingPATError
 from ai_architect_mcp.issues.jira import JiraTracker
+from pytest_httpx import HTTPXMock
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "jira"
 BASE = "https://jira.example.com"
