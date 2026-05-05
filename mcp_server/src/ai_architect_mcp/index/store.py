@@ -13,6 +13,7 @@ each list. Default k = 60 (the spec's value).
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -154,12 +155,19 @@ class Store:
 
     # ----------------------------- search ---------------------------------- #
 
+    @staticmethod
+    def _fts5_query(q: str) -> str:
+        # Strip non-word chars to avoid FTS5 syntax errors on arbitrary text
+        tokens = re.findall(r"\w+", q)
+        return " ".join(tokens) if tokens else '""'
+
     def search_bm25(self, query: str, top_k: int = 10) -> list[Hit]:
+        safe_q = self._fts5_query(query)
         rows = self._con.execute(
             "SELECT chunk_id, repo, path, heading, anchor, snippet(chunks, 5, '[', ']', '...', 12) AS snip, "
             "       bm25(chunks) AS score "
             "FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",
-            (query, top_k),
+            (safe_q, top_k),
         ).fetchall()
         return [
             Hit(
