@@ -11,10 +11,21 @@ import threading
 from pathlib import Path
 from time import sleep
 
+import numpy as np
 import pytest
 import uvicorn
 from ai_architect_mcp.config import Config, MCPConfig
 from ai_architect_mcp.server import create_app
+
+_FIXTURE_REPO = Path(__file__).resolve().parent / "fixtures" / "sample_repo"
+
+
+class _StubEmbedder:
+    def encode(self, texts: list[str]) -> np.ndarray:
+        out = np.zeros((len(texts), 384), dtype=np.float32)
+        for i, t in enumerate(texts):
+            out[i, hash(t) % 384] = 1.0
+        return out
 
 
 def _free_port() -> int:
@@ -92,3 +103,32 @@ async def test_get_template_round_trip(running_server: int):
             payload = res.content[0].text
             assert "Context (C4 L1)" in payload
             assert "Solution HLD front-matter" in payload
+
+
+@pytest.mark.asyncio
+async def test_search_docs_round_trip(running_server: int, tmp_path: Path):
+    """Pre-populate store via module injection (avoids model load in E2E test)."""
+    import ai_architect_mcp.tools as _tools_mod
+    from ai_architect_mcp.index.refresh import refresh_repo
+    from ai_architect_mcp.index.store import Store
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamablehttp_client
+
+    store = Store(db_path=tmp_path / "smoke.sqlite")
+    store.init_schema()
+    refresh_repo(repo_id="sample", root=_FIXTURE_REPO, store=store, embedder=_StubEmbedder())
+
+    _tools_mod._STORE = store
+    _tools_mod._EMBEDDER = _StubEmbedder()
+    try:
+        async with streamablehttp_client(f"http://127.0.0.1:{running_server}/") as (
+            read, write, _,
+        ):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                res = await session.call_tool("search_docs", {"query": "retry policy", "top_k": 3})
+                assert "payments" in res.content[0].text.lower()
+    finally:
+        _tools_mod._STORE = None
+        _tools_mod._EMBEDDER = None
+        store.close()
