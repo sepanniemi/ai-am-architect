@@ -47,6 +47,19 @@ class IndexConfig(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class SCMHostCreds(BaseModel):
+    base_url: str
+    token_env: str | None = None
+    token_ref: str | None = None
+
+
+class SCMCredentials(BaseModel):
+    bitbucket_dc: SCMHostCreds | None = Field(default=None, alias="bitbucket-dc")
+    github: SCMHostCreds | None = None
+
+    model_config = {"populate_by_name": True}
+
+
 class ContentRepo(BaseModel):
     id: str
     scm: Literal["bitbucket-dc", "github"]
@@ -59,6 +72,7 @@ class Config(BaseModel):
     mcp: MCPConfig = MCPConfig()
     index: IndexConfig = IndexConfig()
     content_repos: list[ContentRepo] = []
+    scm_credentials: SCMCredentials = SCMCredentials()
     raw: dict = Field(default_factory=dict)
 
 
