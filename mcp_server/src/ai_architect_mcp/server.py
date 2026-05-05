@@ -5,6 +5,7 @@ Wires config, tools, and the Streamable HTTP transport. Runs via uvicorn.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import logging
 from collections.abc import AsyncIterator
@@ -37,13 +38,21 @@ def create_app(cfg: Config) -> Starlette:
 
     @contextlib.asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
-        async with session_manager.run():
-            log.info(
-                "ai-architect-mcp ready (auth=%s bind=%s)",
-                cfg.mcp.auth,
-                cfg.mcp.bind,
-            )
-            yield
+        refresh_task = asyncio.create_task(_refresh_loop(cfg))
+        try:
+            async with session_manager.run():
+                log.info(
+                    "ai-architect-mcp ready (auth=%s bind=%s)",
+                    cfg.mcp.auth,
+                    cfg.mcp.bind,
+                )
+                yield
+        finally:
+            refresh_task.cancel()
+            try:
+                await refresh_task
+            except asyncio.CancelledError:
+                pass
 
     async def handle_mcp(scope, receive, send) -> None:
         await session_manager.handle_request(scope, receive, send)
@@ -52,6 +61,34 @@ def create_app(cfg: Config) -> Starlette:
         lifespan=lifespan,
         routes=[Mount("/", app=handle_mcp)],
     )
+
+
+async def _refresh_loop(cfg: Config) -> None:
+    """Periodically refresh every configured content repo (laptop mode)."""
+    interval = float(cfg.raw.get("refresh", {}).get("interval_seconds", 300))
+    if cfg.raw.get("refresh", {}).get("mode") == "webhook":
+        return
+    if interval <= 0 or not cfg.content_repos:
+        return
+
+    from ai_architect_mcp.index.refresh import refresh_repo_via_scm
+    from ai_architect_mcp.scm.registry import build_adapter
+    from ai_architect_mcp.tools import _server_embedder, _server_store
+
+    while True:
+        await asyncio.sleep(interval)
+        for r in cfg.content_repos:
+            try:
+                adapter = build_adapter(r, cfg)
+                refresh_repo_via_scm(
+                    repo_id=r.id,
+                    scm_repo=r.repo,
+                    adapter=adapter,
+                    store=_server_store(),
+                    embedder=_server_embedder(),
+                )
+            except Exception as exc:
+                log.warning("refresh of %s failed: %s", r.id, exc)
 
 
 def main() -> None:
