@@ -17,9 +17,7 @@ def _resolve_token(creds) -> str:
             raise RuntimeError(f"env var {creds.token_env} not set")
         return val
     if creds.token_ref:
-        raise RuntimeError(
-            "vault token_ref is not supported in laptop mode (Plan I adds it)"
-        )
+        raise RuntimeError("vault token_ref is not supported in laptop mode (Plan I adds it)")
     raise RuntimeError("no token configured")
 
 
@@ -35,9 +33,7 @@ def build_adapter(repo: ContentRepo, cfg: Config) -> SCMAdapter:
     if repo.scm == "bitbucket-dc":
         creds = cfg.scm_credentials.bitbucket_dc
         if not creds:
-            raise RuntimeError(
-                "scm_credentials.bitbucket-dc is required for repo " + repo.id
-            )
+            raise RuntimeError("scm_credentials.bitbucket-dc is required for repo " + repo.id)
         return BitbucketDCAdapter(
             base_url=creds.base_url,
             token=_resolve_token(creds),
@@ -46,9 +42,7 @@ def build_adapter(repo: ContentRepo, cfg: Config) -> SCMAdapter:
     if repo.scm == "github":
         creds = cfg.scm_credentials.github
         if not creds:
-            raise RuntimeError(
-                "scm_credentials.github is required for repo " + repo.id
-            )
+            raise RuntimeError("scm_credentials.github is required for repo " + repo.id)
         return GitHubAdapter(
             base_url=creds.base_url,
             token=_resolve_token(creds),

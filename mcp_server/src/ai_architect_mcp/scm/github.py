@@ -6,7 +6,7 @@ import base64
 import hashlib
 import hmac
 import json
-from typing import Mapping
+from collections.abc import Mapping
 
 import httpx
 
@@ -52,8 +52,7 @@ class GitHubAdapter(SCMAdapter):
         if not sig or not sig.startswith("sha256="):
             raise WebhookError("missing X-Hub-Signature-256")
         expected = (
-            "sha256="
-            + hmac.new(self._wh_secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+            "sha256=" + hmac.new(self._wh_secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
         )
         if not hmac.compare_digest(sig, expected):
             raise WebhookError("invalid signature")
