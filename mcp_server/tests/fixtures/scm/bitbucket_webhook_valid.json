@@ -1,0 +1,11 @@
+{
+  "eventKey": "repo:refs_changed",
+  "repository": { "project": { "key": "ARCH" }, "slug": "payments" },
+  "changes": [
+    {
+      "ref": { "id": "refs/heads/main" },
+      "fromHash": "0000000000000000000000000000000000000000",
+      "toHash": "abcdef0123456789abcdef0123456789abcdef01"
+    }
+  ]
+}
