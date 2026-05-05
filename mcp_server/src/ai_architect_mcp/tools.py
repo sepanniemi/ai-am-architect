@@ -1,15 +1,13 @@
-"""Register the Phase 1 v0 tools on a mcp.server.lowlevel.Server.
+"""Register all MCP tools on a mcp.server.lowlevel.Server.
 
-Phase 1 v0 tools:
-  - list_templates(level)
-  - get_template(level, artifact)
-  - validate_doc(uri)
+Phase 1 v0 tools (Plan B):
+  - list_templates, get_template, validate_doc
+
+Plan C tools:
+  - search_docs, get_doc, find_related_docs, find_relevant_nfrs
 
 Resources surface (arch://):
-  - list_resources
-  - read_resource
-
-Plans C/D/E add search, refresh_index, and Jira tools.
+  - list_resources, read_resource
 """
 
 from __future__ import annotations
@@ -26,7 +24,15 @@ from mcp.types import TextContent, Tool
 
 from ai_architect_mcp import audit
 from ai_architect_mcp.docs.validator import validate
+from ai_architect_mcp.index.embedder import Embedder
+from ai_architect_mcp.index.store import Store
 from ai_architect_mcp.resources import _local_repos, list_resources, read_resource
+from ai_architect_mcp.search import (
+    find_related_docs,
+    find_relevant_nfrs,
+    get_doc,
+    search_docs,
+)
 from ai_architect_mcp.templates import get_template, list_templates
 
 
@@ -98,6 +104,56 @@ def register_tools(server: Server) -> None:
                     "additionalProperties": False,
                 },
             ),
+            Tool(
+                name="search_docs",
+                description="Hybrid keyword + semantic search across indexed Solution Architecture documents.",
+                inputSchema={
+                    "type": "object",
+                    "required": ["query"],
+                    "properties": {
+                        "query": {"type": "string"},
+                        "repos": {"type": "array", "items": {"type": "string"}, "default": []},
+                        "top_k": {"type": "integer", "default": 10, "minimum": 1, "maximum": 50},
+                    },
+                    "additionalProperties": False,
+                },
+            ),
+            Tool(
+                name="get_doc",
+                description="Fetch a full Solution Architecture document by arch:// URI.",
+                inputSchema={
+                    "type": "object",
+                    "required": ["uri"],
+                    "properties": {"uri": {"type": "string"}},
+                    "additionalProperties": False,
+                },
+            ),
+            Tool(
+                name="find_related_docs",
+                description="Return docs related to a given URI by hybrid similarity.",
+                inputSchema={
+                    "type": "object",
+                    "required": ["uri"],
+                    "properties": {
+                        "uri": {"type": "string"},
+                        "top_k": {"type": "integer", "default": 5, "minimum": 1, "maximum": 25},
+                    },
+                    "additionalProperties": False,
+                },
+            ),
+            Tool(
+                name="find_relevant_nfrs",
+                description="Return NFRs relevant to a given Solution Architecture URI.",
+                inputSchema={
+                    "type": "object",
+                    "required": ["uri"],
+                    "properties": {
+                        "uri": {"type": "string"},
+                        "top_k": {"type": "integer", "default": 5, "minimum": 1, "maximum": 25},
+                    },
+                    "additionalProperties": False,
+                },
+            ),
         ]
 
     @server.call_tool()
@@ -141,6 +197,50 @@ def register_tools(server: Server) -> None:
             )
             return [TextContent(type="text", text=_json(payload))]
 
+        if name == "search_docs":
+            hits = search_docs(
+                arguments["query"],
+                store=_server_store(),
+                embedder=_server_embedder(),
+                repos=arguments.get("repos") or None,
+                top_k=int(arguments.get("top_k") or 10),
+            )
+            payload = {"hits": [h.__dict__ for h in hits]}
+            _audit_call(name, arguments, started, f"{len(hits)} hits")
+            return [TextContent(type="text", text=_json(payload))]
+
+        if name == "get_doc":
+            from ai_architect_mcp.resources import parse_uri
+            repo, path = parse_uri(arguments["uri"])
+            doc = get_doc(repo=repo, path=path, store=_server_store())
+            payload = doc.__dict__ if doc else {"not_found": True}
+            _audit_call(name, arguments, started, "ok" if doc else "not_found")
+            return [TextContent(type="text", text=_json(payload))]
+
+        if name == "find_related_docs":
+            from ai_architect_mcp.resources import parse_uri
+            repo, path = parse_uri(arguments["uri"])
+            hits = find_related_docs(
+                anchor_path=path, repo=repo,
+                store=_server_store(), embedder=_server_embedder(),
+                top_k=int(arguments.get("top_k") or 5),
+            )
+            payload = {"hits": [h.__dict__ for h in hits]}
+            _audit_call(name, arguments, started, f"{len(hits)} hits")
+            return [TextContent(type="text", text=_json(payload))]
+
+        if name == "find_relevant_nfrs":
+            from ai_architect_mcp.resources import parse_uri
+            repo, path = parse_uri(arguments["uri"])
+            hits = find_relevant_nfrs(
+                repo=repo, path=path,
+                store=_server_store(), embedder=_server_embedder(),
+                top_k=int(arguments.get("top_k") or 5),
+            )
+            payload = {"hits": [h.__dict__ for h in hits]}
+            _audit_call(name, arguments, started, f"{len(hits)} hits")
+            return [TextContent(type="text", text=_json(payload))]
+
         raise ValueError(f"unknown tool: {name!r}")
 
     @server.list_resources()
@@ -163,3 +263,28 @@ def register_tools(server: Server) -> None:
         res = read_resource(uri)
         _audit_call("read_resource", {"uri": uri}, started, f"{len(res.markdown)} bytes")
         return res.markdown
+
+
+# ---- module-level singletons for Store / Embedder --------------------------
+
+_STORE: Store | None = None
+_EMBEDDER: Embedder | None = None
+
+
+def _server_store() -> Store:
+    global _STORE
+    if _STORE is None:
+        from ai_architect_mcp.config import load_config
+        cfg = load_config()
+        _STORE = Store(db_path=cfg.index.db_path)
+        _STORE.init_schema()
+    return _STORE
+
+
+def _server_embedder() -> Embedder:
+    global _EMBEDDER
+    if _EMBEDDER is None:
+        from ai_architect_mcp.config import load_config
+        cfg = load_config()
+        _EMBEDDER = Embedder(cfg.index.embedder)
+    return _EMBEDDER
