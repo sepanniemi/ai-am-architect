@@ -157,6 +157,18 @@ def register_tools(server: Server) -> None:
                     "additionalProperties": False,
                 },
             ),
+            Tool(
+                name="refresh_index",
+                description=(
+                    "Trigger an SCM-backed refresh for one repo (or all)."
+                    " Returns stats per repo."
+                ),
+                inputSchema={
+                    "type": "object",
+                    "properties": {"repo_id": {"type": "string"}},
+                    "additionalProperties": False,
+                },
+            ),
         ]
 
     @server.call_tool()
@@ -249,6 +261,36 @@ def register_tools(server: Server) -> None:
             payload = {"hits": [h.__dict__ for h in hits]}
             _audit_call(name, arguments, started, f"{len(hits)} hits")
             return [TextContent(type="text", text=_json(payload))]
+
+        if name == "refresh_index":
+            from ai_architect_mcp.config import load_config
+            from ai_architect_mcp.index.refresh import refresh_repo_via_scm
+            from ai_architect_mcp.scm.registry import build_adapter
+
+            cfg = load_config()
+            targets = [
+                r for r in cfg.content_repos
+                if not arguments.get("repo_id") or r.id == arguments["repo_id"]
+            ]
+            results: list[dict] = []
+            for r in targets:
+                adapter = build_adapter(r, cfg)
+                stats = refresh_repo_via_scm(
+                    repo_id=r.id,
+                    scm_repo=r.repo,
+                    adapter=adapter,
+                    store=_server_store(),
+                    embedder=_server_embedder(),
+                )
+                results.append(
+                    {
+                        "repo_id": r.id,
+                        "docs_indexed": stats.docs_indexed,
+                        "chunks_indexed": stats.chunks_indexed,
+                    }
+                )
+            _audit_call(name, arguments, started, f"{len(results)} repos refreshed")
+            return [TextContent(type="text", text=_json({"results": results}))]
 
         raise ValueError(f"unknown tool: {name!r}")
 
