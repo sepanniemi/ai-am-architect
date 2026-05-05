@@ -68,11 +68,32 @@ class ContentRepo(BaseModel):
     webhook_secret_ref: str | None = None
 
 
+class JiraTransitions(BaseModel):
+    to_review: str
+    to_approved: str
+    to_rejected: str
+
+
+class IssueTrackerProfile(BaseModel):
+    project_key: str
+    issue_type: str
+    transitions: JiraTransitions
+    link_type: str = "Relates"
+
+
+class IssueTrackerConfig(BaseModel):
+    type: Literal["jira"] = "jira"
+    base_url: str
+    default: IssueTrackerProfile
+    overrides: dict[str, IssueTrackerProfile] = Field(default_factory=dict)
+
+
 class Config(BaseModel):
     mcp: MCPConfig = MCPConfig()
     index: IndexConfig = IndexConfig()
     content_repos: list[ContentRepo] = []
     scm_credentials: SCMCredentials = SCMCredentials()
+    issue_tracker: IssueTrackerConfig | None = None
     raw: dict = Field(default_factory=dict)
 
 
