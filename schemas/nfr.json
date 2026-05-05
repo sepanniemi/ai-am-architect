@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sepanniemi/ai-am-architect/schemas/nfr.json",
+  "title": "FURPS+ NFR front-matter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "furps_category",
+    "title",
+    "description",
+    "rationale",
+    "fit_criterion",
+    "priority",
+    "status",
+    "schema_version"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^NFR-[A-Z]{3,8}-[0-9]{3}$"
+    },
+    "furps_category": {
+      "type": "string",
+      "enum": [
+        "Functionality",
+        "Usability",
+        "Reliability",
+        "Performance",
+        "Supportability",
+        "Constraints"
+      ]
+    },
+    "furps_subcategory": { "type": "string" },
+    "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+    "description": { "type": "string", "minLength": 10 },
+    "rationale": { "type": "string", "minLength": 5 },
+    "fit_criterion": { "type": "string", "minLength": 5 },
+    "priority": {
+      "type": "string",
+      "enum": ["must", "should", "could", "wont"]
+    },
+    "source": { "type": "string" },
+    "applies_to": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z]+:[A-Za-z0-9*_-]+$" },
+      "default": []
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "retired", "proposed"]
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "furps_category": { "const": "Constraints" } }
+      },
+      "then": {
+        "required": ["furps_subcategory"],
+        "properties": {
+          "furps_subcategory": {
+            "enum": ["Design", "Implementation", "Interface", "Physical"]
+          }
+        }
+      }
+    }
+  ]
+}
