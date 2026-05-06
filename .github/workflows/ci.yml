@@ -19,6 +19,11 @@ jobs:
       - name: schema-lint fixtures
         run: |
           PYTHONPATH=. python ci/schema-lint.py tests/fixtures/valid_hld.md
+      - name: nfr-lint all NFRs
+        run: |
+          set -e
+          PYTHONPATH=. python ci/nfr-lint.py $(find . -name 'NFR-*.md' \
+            ! -path './mcp_server/*' ! -path './tests/*')
 
   plantuml-render:
     runs-on: ubuntu-latest
