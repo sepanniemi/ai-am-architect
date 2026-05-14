@@ -1,15 +1,35 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-architect-mcp"
-version = "0.1.0"
+dynamic = ["version"]
 description = "MCP server for A(I) am Architect — exposes Solution Architecture docs, templates, NFRs, and Jira tools to MCP-aware harnesses."
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Esa Sepänniemi" }]
 readme = "README.md"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Office/Business",
+  "Typing :: Typed",
+]
+keywords = ["mcp", "architecture", "c4", "nfr", "claude-code", "copilot"]
+
+[project.urls]
+Homepage = "https://github.com/sepanniemi/ai-am-architect"
+Repository = "https://github.com/sepanniemi/ai-am-architect"
+Issues = "https://github.com/sepanniemi/ai-am-architect/issues"
+Documentation = "https://github.com/sepanniemi/ai-am-architect/tree/main/docs"
 dependencies = [
   "mcp>=1.4.0,<2",
   "pydantic>=2.6,<3",
@@ -42,6 +62,12 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 ai_architect_mcp = ["templates/**/*", "schemas/**/*"]
+
+[tool.setuptools_scm]
+root = ".."
+version_scheme = "guess-next-dev"
+local_scheme = "no-local-version"
+fallback_version = "0.0.0+unknown"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
