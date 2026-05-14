@@ -166,9 +166,9 @@ async def test_pat_is_forwarded_and_not_logged(
             assert "PAY-1" in res.content[0].text
 
     # The PAT must have reached the tracker.
-    assert any(c["pat"] == "s3cret-pat" for c in tracker.calls), (
-        "PAT was not forwarded to the tracker"
-    )
+    assert any(
+        c["pat"] == "s3cret-pat" for c in tracker.calls
+    ), "PAT was not forwarded to the tracker"
 
     # Verify audit log: PAT must never appear, jira_account_id must appear.
     audit_path = tmp_path / "audit.jsonl"
@@ -177,6 +177,6 @@ async def test_pat_is_forwarded_and_not_logged(
     rows = [json.loads(ln) for ln in lines if ln.strip()]
     blob = json.dumps(rows)
     assert "s3cret-pat" not in blob, "PAT leaked into audit log"
-    assert any(r.get("jira_account_id") == "abc-123" for r in rows), (
-        "jira_account_id not found in audit"
-    )
+    assert any(
+        r.get("jira_account_id") == "abc-123" for r in rows
+    ), "jira_account_id not found in audit"
