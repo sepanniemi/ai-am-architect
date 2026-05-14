@@ -71,6 +71,21 @@ def status() -> None:
 
 
 @main.command()
+def doctor() -> None:
+    """Run diagnostic checks. Exits non-zero on failure."""
+    from ai_architect_mcp._doctor import run_checks
+
+    results = run_checks()
+    rc = 0
+    for r in results:
+        glyph = "OK" if r.ok else "FAIL"
+        click.echo(f"[{glyph}] {r.name}: {r.message}")
+        if not r.ok:
+            rc = 1
+    raise SystemExit(rc)
+
+
+@main.command()
 def serve() -> None:
     """Start the MCP server using the loaded config."""
     from ai_architect_mcp.server import main as server_main
