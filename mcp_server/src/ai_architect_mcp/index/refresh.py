@@ -141,10 +141,7 @@ def refresh_repo_via_scm(
         return RefreshStats(docs_seen=0, docs_indexed=0, chunks_indexed=0)
 
     changed = adapter.list_changed_paths(scm_repo, before=last, after=head)
-    md_paths = [
-        c.path for c in changed
-        if c.path.endswith(".md") and c.change_type != "removed"
-    ]
+    md_paths = [c.path for c in changed if c.path.endswith(".md") and c.change_type != "removed"]
     files = adapter.fetch_paths(scm_repo, ref=head, paths=md_paths) if md_paths else {}
 
     docs_indexed = 0

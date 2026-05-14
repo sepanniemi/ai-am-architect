@@ -2,9 +2,8 @@
 
 import base64
 
-from pytest_httpx import HTTPXMock
-
 from ai_architect_mcp.scm.github import GitHubAdapter
+from pytest_httpx import HTTPXMock
 
 BASE = "https://api.github.com"
 

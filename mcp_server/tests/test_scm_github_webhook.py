@@ -5,7 +5,6 @@ import hmac
 from pathlib import Path
 
 import pytest
-
 from ai_architect_mcp.scm.base import WebhookError
 from ai_architect_mcp.scm.github import GitHubAdapter
 

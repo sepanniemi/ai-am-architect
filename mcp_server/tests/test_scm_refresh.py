@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
 import numpy as np
-
 from ai_architect_mcp.index.refresh import RefreshStats, refresh_repo_via_scm
 from ai_architect_mcp.index.store import Store
 from ai_architect_mcp.scm.base import ChangedPath, WebhookEvent

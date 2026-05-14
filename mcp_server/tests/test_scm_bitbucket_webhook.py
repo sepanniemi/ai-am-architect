@@ -2,11 +2,9 @@
 
 import hashlib
 import hmac
-import json
 from pathlib import Path
 
 import pytest
-
 from ai_architect_mcp.scm.base import WebhookError
 from ai_architect_mcp.scm.bitbucket_dc import BitbucketDCAdapter
 

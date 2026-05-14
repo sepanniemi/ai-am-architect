@@ -1,8 +1,7 @@
 """REST-level tests for BitbucketDCAdapter using pytest-httpx."""
 
-from pytest_httpx import HTTPXMock
-
 from ai_architect_mcp.scm.bitbucket_dc import BitbucketDCAdapter
+from pytest_httpx import HTTPXMock
 
 BASE = "https://bb.example"
 
