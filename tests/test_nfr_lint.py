@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from ci.nfr_lint import LintError, lint_nfr
+from ci.nfr_lint import lint_nfr
 
 FIX = Path(__file__).parent / "fixtures" / "nfr-lint"
 

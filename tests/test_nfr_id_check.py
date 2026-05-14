@@ -9,9 +9,7 @@ CATALOG_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_scan_reports_unknown_ids():
-    report: IdCheckReport = scan(
-        catalog_root=CATALOG_ROOT, solutions_root=FIX / "solutions"
-    )
+    report: IdCheckReport = scan(catalog_root=CATALOG_ROOT, solutions_root=FIX / "solutions")
     assert "NFR-PERF-014" in report.found
     assert "NFR-DOES-NOT-EXIST-001" in report.unresolved
 

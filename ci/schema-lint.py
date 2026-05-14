@@ -1,4 +1,4 @@
-#!/usr/bin/env python3  # noqa: N999
+#!/usr/bin/env python3
 """CLI: schema-lint.py <path-to-md> [<path-to-md> ...]"""
 
 from __future__ import annotations
