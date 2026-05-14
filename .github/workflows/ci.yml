@@ -25,6 +25,21 @@ jobs:
           PYTHONPATH=. python ci/nfr-lint.py $(find . -name 'NFR-*.md' \
             ! -path './mcp_server/*' ! -path './tests/*')
 
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install build
+      - run: python tools/sync_package_data.py
+      - run: cd mcp_server && python -m build --wheel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: mcp_server/dist/*.whl
+
   plantuml-render:
     runs-on: ubuntu-latest
     steps:
