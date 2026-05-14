@@ -1,0 +1,9 @@
+@startuml
+!include <C4/C4_Context>
+title Payments v2 — Context
+Person(buyer, "Buyer")
+System(payments, "Payments v2", "Authorize, capture, settle")
+System_Ext(psp, "PSP")
+Rel(buyer, payments, "pays")
+Rel(payments, psp, "authorizes via")
+@enduml

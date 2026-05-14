@@ -27,7 +27,7 @@ SCHEMAS_DIR = REPO_ROOT / "schemas"
 TEMPLATES_DIR = REPO_ROOT / "templates"
 
 _FRONT_MATTER = re.compile(r"\A---\s*\n(?P<fm>.*?)\n---\s*\n", re.DOTALL)
-_ARTIFACT_FROM_ID = re.compile(r"-(HLD|LLD|IMPL|ADR)(?:-[0-9]+)?$")
+_ARTIFACT_FROM_ID = re.compile(r"-(HLD|LLD|IMPL|ADR)(?:-.+)?$")
 
 
 @dataclass(frozen=True)
