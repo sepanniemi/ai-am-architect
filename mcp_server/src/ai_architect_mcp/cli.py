@@ -55,6 +55,22 @@ def init() -> None:
 
 
 @main.command()
+def status() -> None:
+    """Print configuration summary, index size, audit log path."""
+    from ai_architect_mcp.config import load_config
+
+    cfg = load_config()
+    click.echo(f"bind:        {cfg.mcp.bind}")
+    click.echo(f"auth:        {cfg.mcp.auth}")
+    click.echo(f"db_path:     {cfg.index.db_path}")
+    if cfg.index.db_path.exists():
+        click.echo(f"db size:     {cfg.index.db_path.stat().st_size} bytes")
+    click.echo(f"content_repos: {len(cfg.content_repos)}")
+    for r in cfg.content_repos:
+        click.echo(f"  - {r.id} ({r.scm} -> {r.repo})")
+
+
+@main.command()
 def serve() -> None:
     """Start the MCP server using the loaded config."""
     from ai_architect_mcp.server import main as server_main
