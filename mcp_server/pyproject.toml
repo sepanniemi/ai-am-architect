@@ -24,12 +24,6 @@ classifiers = [
   "Typing :: Typed",
 ]
 keywords = ["mcp", "architecture", "c4", "nfr", "claude-code", "copilot"]
-
-[project.urls]
-Homepage = "https://github.com/sepanniemi/ai-am-architect"
-Repository = "https://github.com/sepanniemi/ai-am-architect"
-Issues = "https://github.com/sepanniemi/ai-am-architect/issues"
-Documentation = "https://github.com/sepanniemi/ai-am-architect/tree/main/docs"
 dependencies = [
   "mcp>=1.4.0,<2",
   "pydantic>=2.6,<3",
@@ -42,6 +36,12 @@ dependencies = [
   "numpy>=1.26,<2",
   "sqlite-vec>=0.1.3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/sepanniemi/ai-am-architect"
+Repository = "https://github.com/sepanniemi/ai-am-architect"
+Issues = "https://github.com/sepanniemi/ai-am-architect/issues"
+Documentation = "https://github.com/sepanniemi/ai-am-architect/tree/main/docs"
 
 [project.scripts]
 ai-architect = "ai_architect_mcp.cli:main"
