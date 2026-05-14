@@ -1,7 +1,7 @@
 PYTHON ?= python3
 VENV_PYTHON := $(shell command -v $(PYTHON) 2>/dev/null)
 
-.PHONY: lint test plantuml schema-lint clean
+.PHONY: lint test plantuml schema-lint clean sync-package-data wheel
 
 lint:
 	ruff check .
@@ -17,6 +17,12 @@ schema-lint:
 
 plantuml:
 	bash ci/plantuml-render.sh tests/fixtures/diagram.puml /tmp/diagram.png
+
+sync-package-data:
+	$(PYTHON) tools/sync_package_data.py
+
+wheel: sync-package-data
+	cd mcp_server && python -m build --wheel
 
 clean:
 	rm -rf .pytest_cache .ruff_cache __pycache__ */__pycache__ */*/__pycache__

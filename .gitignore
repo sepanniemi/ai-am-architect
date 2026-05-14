@@ -18,6 +18,10 @@ build/
 *.egg
 .eggs/
 
+# Generated package data (copied from repo root by tools/sync_package_data.py)
+mcp_server/src/ai_architect_mcp/templates/
+mcp_server/src/ai_architect_mcp/schemas/
+
 # SQLite / index
 *.db
 *.db-shm
