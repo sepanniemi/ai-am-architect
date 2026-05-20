@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import time
-
 import httpx
 from cachetools import TTLCache
 from jose import jwt
@@ -56,11 +54,8 @@ class OIDCVerifier:
                 algorithms=["RS256"],
                 audience=self.audience,
                 issuer=self.issuer,
-                options={"verify_at_hash": False},
+                options={"verify_at_hash": False, "require_exp": True},
             )
-            now = time.time()
-            if claims.get("exp", 0) < now:
-                raise OIDCError("token expired")
             return claims
         except JWTError as exc:
             raise OIDCError(str(exc)) from exc

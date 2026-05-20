@@ -4,10 +4,8 @@
 import time
 
 import pytest
-from jose import jwk, jwt
-
 from ai_architect_mcp._oidc import OIDCError, OIDCVerifier
-
+from jose import jwk, jwt
 
 # ------------------------- helpers ---------------------------------------- #
 
