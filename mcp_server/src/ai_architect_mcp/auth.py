@@ -41,6 +41,18 @@ def _bearer_token(headers: Mapping[str, str]) -> str | None:
     return parts[1].strip()
 
 
+_VERIFIERS: dict = {}  # keyed by "issuer|audience"
+
+
+def _verifier_for(cfg: MCPConfig):
+    from ai_architect_mcp._oidc import OIDCVerifier
+
+    key = f"{cfg.oidc.issuer}|{cfg.oidc.audience}"  # type: ignore[union-attr]
+    if key not in _VERIFIERS:
+        _VERIFIERS[key] = OIDCVerifier(issuer=cfg.oidc.issuer, audience=cfg.oidc.audience)  # type: ignore[union-attr]
+    return _VERIFIERS[key]
+
+
 def authenticate(cfg: MCPConfig, *, headers: Mapping[str, str], client_addr: str) -> AuthUser:
     if cfg.auth == "disabled":
         if not _is_loopback(client_addr):
@@ -56,6 +68,18 @@ def authenticate(cfg: MCPConfig, *, headers: Mapping[str, str], client_addr: str
         return AuthUser(subject="local", mode="local-bearer")
 
     if cfg.auth == "oidc":
-        raise NotImplementedError("oidc auth ships in Plan I")
+        token = _bearer_token(headers)
+        if not token:
+            raise AuthError("oidc: missing bearer token")
+        if cfg.oidc is None:
+            raise AuthError("oidc: configuration missing")
+        from ai_architect_mcp._oidc import OIDCError
+
+        verifier = _verifier_for(cfg)
+        try:
+            claims = verifier.verify(token)
+        except OIDCError as exc:
+            raise AuthError(f"oidc: {exc}") from exc
+        return AuthUser(subject=str(claims.get("sub", "")), mode="oidc")
 
     raise AuthError(f"unknown auth mode: {cfg.auth!r}")

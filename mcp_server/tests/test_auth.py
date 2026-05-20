@@ -38,13 +38,13 @@ def test_local_bearer_rejects_wrong_token(tmp_path: Path):
         authenticate(cfg, headers={"authorization": "Bearer wrong"}, client_addr="127.0.0.1")
 
 
-def test_oidc_mode_not_implemented_in_v0():
+def test_oidc_mode_requires_bearer_token():
     from ai_architect_mcp.config import OIDCConfig
 
     cfg = MCPConfig(
         bind="0.0.0.0:8080",
         auth="oidc",
-        oidc=OIDCConfig(issuer="https://idp.example", audience="x"),
+        oidc=OIDCConfig(issuer="https://idp.example", audience="aia-mcp"),
     )
-    with pytest.raises(NotImplementedError):
-        authenticate(cfg, headers={"authorization": "Bearer x"}, client_addr="10.0.0.1")
+    with pytest.raises(AuthError, match="missing bearer token"):
+        authenticate(cfg, headers={}, client_addr="10.0.0.1")
