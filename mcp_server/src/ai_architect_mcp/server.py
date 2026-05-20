@@ -57,6 +57,11 @@ def create_app(cfg: Config) -> Starlette:
     async def handle_mcp(scope, receive, send) -> None:
         await session_manager.handle_request(scope, receive, send)
 
+    # TODO(Plan I Task 5): mount build_webhook_app(cfg) when refresh.mode == "webhook".
+    # Options: (a) run a second uvicorn instance on a dedicated port, or
+    # (b) add Starlette Route("/webhook/{scm}", ...) wrapping the FastAPI sub-app.
+    # The webhook FastAPI app is tested standalone via build_webhook_app(); the mount
+    # point is an integration detail left for the deployment/Helm chart phase.
     return Starlette(
         lifespan=lifespan,
         routes=[Mount("/", app=handle_mcp)],
