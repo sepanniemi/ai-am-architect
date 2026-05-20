@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ai-architect-mcp
+description: A(I) am Architect — MCP server for the architect role
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: Esa Sepänniemi
+home: https://github.com/sepanniemi/ai-am-architect
+sources:
+  - https://github.com/sepanniemi/ai-am-architect
+icon: https://avatars.githubusercontent.com/sepanniemi

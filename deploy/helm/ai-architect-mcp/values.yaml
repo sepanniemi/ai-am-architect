@@ -1,0 +1,98 @@
+image:
+  repository: ghcr.io/sepanniemi/ai-architect-mcp
+  tag: ""              # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+replicaCount: 1        # single SQLite writer in Phase 1
+
+service:
+  type: ClusterIP
+  port: 8765
+
+ingress:
+  enabled: true
+  className: nginx
+  host: ai-architect.corp.example.com
+  tls:
+    enabled: true
+    secretName: ai-architect-tls
+
+persistence:
+  size: 5Gi
+  storageClass: ""     # use cluster default
+
+config:
+  bind: "0.0.0.0:8765"
+  auth: oidc
+  oidc:
+    issuer: https://idp.corp.example.com
+    audience: ai-architect-mcp
+  refresh:
+    mode: webhook
+  index:
+    embedder: sentence-transformers/all-MiniLM-L6-v2
+    db_path: /var/lib/ai-architect/index.sqlite
+  issue_tracker:
+    type: jira
+    base_url: https://jira.corp.example.com
+    default:
+      project_key: ARCH
+      issue_type: "Architecture Review"
+      transitions:
+        to_review: "Submit for Review"
+        to_approved: "Approve"
+        to_rejected: "Reject"
+      link_type: "Relates"
+  scm_credentials:
+    bitbucket-dc:
+      base_url: https://bitbucket.corp.example.com
+      token_ref: vault://kv/ai-architect/bb-dc/svc-token
+    github:
+      base_url: https://github.corp.example.com/api/v3
+      token_ref: vault://kv/ai-architect/github/svc-token
+  content_repos: []     # operator overrides via Helm values
+
+externalSecrets:
+  enabled: true
+  store:
+    kind: ClusterSecretStore
+    name: corp-vault
+
+audit:
+  siem:
+    enabled: true
+    urlSecretKey: SIEM_URL
+    tokenSecretKey: SIEM_TOKEN
+
+probes:
+  liveness:
+    path: /healthz
+  readiness:
+    path: /readyz
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  s3:
+    bucket: corp-backups
+    prefix: ai-architect/
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+networkPolicy:
+  enabled: true
+  egressAllow:
+    - to:
+        - namespaceSelector: { matchLabels: { name: vault } }
+        - namespaceSelector: { matchLabels: { name: kube-system } }
+      ports: [{ protocol: TCP, port: 443 }]
