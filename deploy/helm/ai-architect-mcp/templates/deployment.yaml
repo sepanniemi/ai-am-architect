@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ai-architect-mcp.fullname" . }}
+  labels: {{- include "ai-architect-mcp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "ai-architect-mcp.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels: {{- include "ai-architect-mcp.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+      containers:
+        - name: server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["serve"]
+          ports:
+            - name: http
+              containerPort: 8765
+          env:
+            - name: AIA_CONFIG_DIR
+              value: /etc/ai-architect
+            {{- if .Values.audit.siem.enabled }}
+            - name: AIA_SIEM_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-architect-mcp.fullname" . }}-secrets
+                  key: {{ .Values.audit.siem.urlSecretKey }}
+            - name: AIA_SIEM_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-architect-mcp.fullname" . }}-secrets
+                  key: {{ .Values.audit.siem.tokenSecretKey }}
+            {{- end }}
+          envFrom:
+            - secretRef:
+                name: {{ include "ai-architect-mcp.fullname" . }}-secrets
+          volumeMounts:
+            - name: config
+              mountPath: /etc/ai-architect
+              readOnly: true
+            - name: index
+              mountPath: /var/lib/ai-architect
+          livenessProbe:
+            httpGet: { path: {{ .Values.probes.liveness.path }}, port: http }
+          readinessProbe:
+            httpGet: { path: {{ .Values.probes.readiness.path }}, port: http }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "ai-architect-mcp.fullname" . }}-config
+        - name: index
+          persistentVolumeClaim:
+            claimName: {{ include "ai-architect-mcp.fullname" . }}-index
