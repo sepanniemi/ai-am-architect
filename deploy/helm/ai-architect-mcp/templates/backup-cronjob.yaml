@@ -1,0 +1,33 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "ai-architect-mcp.fullname" . }}-backup
+  labels: {{- include "ai-architect-mcp.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: amazon/aws-cli:2
+              command: ["sh", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  TS=$(date -u +%Y%m%dT%H%M%S)
+                  cp /var/lib/ai-architect/index.sqlite /tmp/index-$TS.sqlite
+                  aws s3 cp /tmp/index-$TS.sqlite s3://{{ .Values.backup.s3.bucket }}/{{ .Values.backup.s3.prefix }}index-$TS.sqlite
+              volumeMounts:
+                - name: index
+                  mountPath: /var/lib/ai-architect
+              resources: {{- toYaml .Values.backup.resources | nindent 16 }}
+          volumes:
+            - name: index
+              persistentVolumeClaim:
+                claimName: {{ include "ai-architect-mcp.fullname" . }}-index
+{{- end }}
