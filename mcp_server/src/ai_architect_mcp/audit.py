@@ -2,7 +2,8 @@
 
 Laptop mode writes to ~/.local/state/ai-architect/audit.jsonl (or
 $AIA_AUDIT_LOG if set). Shared mode (Plan I) replaces the writer with a
-SIEM forwarder. The emit() function is the only public API.
+SIEM forwarder when AIA_SIEM_URL + AIA_SIEM_TOKEN are set. The emit()
+function is the only public API.
 """
 
 from __future__ import annotations
@@ -10,13 +11,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any
-
-_LOCK = threading.Lock()
+from typing import Any, Protocol
 
 
 def _audit_path() -> Path:
@@ -30,6 +28,31 @@ def _audit_path() -> Path:
 def _hash_args(args: dict[str, Any]) -> str:
     blob = json.dumps(args, sort_keys=True, default=str).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()[:16]
+
+
+class _Sink(Protocol):
+    def emit(self, row: dict) -> None: ...
+    def flush(self) -> None: ...
+
+
+_SINK: _Sink | None = None
+
+
+def _resolve_sink() -> _Sink:
+    global _SINK
+    if _SINK is not None:
+        return _SINK
+    siem_url = os.environ.get("AIA_SIEM_URL")
+    siem_token = os.environ.get("AIA_SIEM_TOKEN")
+    if siem_url and siem_token:
+        from ai_architect_mcp._audit_sinks import HTTPBatchSink
+
+        _SINK = HTTPBatchSink(url=siem_url, token=siem_token)
+    else:
+        from ai_architect_mcp._audit_sinks import FileSink
+
+        _SINK = FileSink(path=_audit_path())
+    return _SINK
 
 
 def emit(
@@ -52,9 +75,4 @@ def emit(
         "latency_ms": round(latency_ms, 3),
         "correlation_id": correlation_id or str(uuid.uuid4()),
     }
-    path = _audit_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    line = json.dumps(row, separators=(",", ":")) + "\n"
-    with _LOCK:
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(line)
+    _resolve_sink().emit(row)

@@ -3,10 +3,8 @@
 
 from pathlib import Path
 
-import pytest
-from pytest_httpx import HTTPXMock
-
 from ai_architect_mcp._audit_sinks import FileSink, HTTPBatchSink
+from pytest_httpx import HTTPXMock
 
 
 def test_file_sink_appends(tmp_path: Path):
